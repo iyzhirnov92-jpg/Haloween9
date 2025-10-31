@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport"
+        content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+  <title>WebAR Face — Fullscreen Fix</title>
+  <style>
+    html,body{margin:0;height:100%;overflow:hidden;background:#000}
+    /* Делаем сцену и канвас во весь экран поверх всего */
+    a-scene, canvas, .a-canvas {
+      position: fixed !important;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+    }
+    .hint{
+      position:fixed;left:0;right:0;bottom:10px;color:#fff;
+      font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      text-align:center;opacity:.92;z-index:10
+    }
+    .fail{
+      position:fixed;left:0;right:0;top:0;background:#b00020;color:#fff;
+      font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      text-align:center;padding:8px;display:none;z-index:10
+    }
+  </style>
+
+  <!-- A-Frame (стабильный для Safari) -->
+  <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+  <!-- MindAR (ядро + интеграция с A-Frame) -->
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.1.0/dist/mindar-face.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.1.0/dist/mindar-face-aframe.prod.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const fail = document.getElementById('fail');
+      try {
+        if (!AFRAME || !AFRAME.components['mindar-face']) {
+          fail.style.display = 'block';
+          fail.textContent = 'MindAR не загрузился — обнови страницу/интернет.';
+        }
+      } catch(e) {
+        fail.style.display = 'block';
+        fail.textContent = 'Ошибка инициализации: ' + e.message;
+      }
+    });
+  </script>
+</head>
+<body>
+  <div id="fail" class="fail"></div>
+  <div class="hint">Разреши камеру. Держи лицо в кадре — увидишь зелёный квадрат на носу.</div>
+
+  <!-- ВАЖНО: БЕЗ embedded, чтобы сцена заняла весь вьюпорт -->
+  <a-scene
+    mindar-face="autoStart: true; uiLoading: true; uiScanning: false; uiError: true;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights: true"
+    xr-mode-ui="enabled: false"
+    vr-mode-ui="enabled: false">
+
+    <!-- Правильная связка камеры для MindAR -->
+    <a-camera active="false" position="0 0 0"></a-camera>
+    <a-entity mindar-face-camera></a-entity>
+
+    <!-- Маркер на носу — проверка трекинга -->
+    <a-entity mindar-face-target="anchorIndex: 0">
+      <a-plane color="#00ff88" position="0 0.1 0.02"
+               width="0.15" height="0.15" opacity="0.85"></a-plane>
+    </a-entity>
+  </a-scene>
+</body>
+</html>
